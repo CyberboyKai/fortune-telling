@@ -1,37 +1,37 @@
-# ✦ 오늘의 운세
+# ✦ Daily Fortune
 
-신비로운 타로카드 스타일의 운세 뽑기 웹페이지입니다.
+A tarot-style fortune-telling web page with a mysterious dark design.
 
-## 미리보기
+## Overview
 
-버튼 하나로 8장의 타로카드 중 1장을 랜덤으로 뽑아 오늘의 운세를 확인할 수 있습니다.
+Draw 1 random card from 8 tarot cards with a single button click and reveal your fortune for the day.
 
-## 기능
+## Features
 
-- 타로카드 8종 랜덤 뽑기
-- 카드 3D 뒤집기 애니메이션
-- 반짝이는 별 파티클 배경 (Canvas)
-- 다시 뽑기 지원
+- Random draw from 8 tarot cards
+- 3D card flip animation
+- Twinkling star particle background (Canvas)
+- Draw again support
 
-## 카드 목록
+## Cards
 
-| 카드 | 이름 | 운세 |
-|------|------|------|
-| ☀️ | 태양 | 밝은 빛이 앞길을 비춥니다 |
-| 🌙 | 달 | 직감을 믿으세요 |
-| ⭐ | 별 | 희망의 별이 빛나고 있습니다 |
-| 🗼 | 탑 | 변화 속에 성장이 있습니다 |
-| 🦁 | 힘 | 내면의 힘이 깨어나고 있습니다 |
-| 🎡 | 운명의 바퀴 | 새로운 기회를 놓치지 마세요 |
-| 💀 | 죽음 | 끝은 새로운 시작입니다 |
-| 🔮 | 마법사 | 당신 안에 무한한 가능성이 있습니다 |
+| Card | Name | Fortune |
+|------|------|---------|
+| ☀️ | The Sun | Bright light illuminates your path |
+| 🌙 | The Moon | Trust your intuition |
+| ⭐ | The Star | A star of hope is shining for you |
+| 🗼 | The Tower | Growth lives within change |
+| 🦁 | Strength | Your inner power is awakening |
+| 🎡 | Wheel of Fortune | Don't miss the new opportunity ahead |
+| 💀 | Death | Every ending is a new beginning |
+| 🔮 | The Magician | Infinite possibilities lie within you |
 
-## 실행 방법
+## Getting Started
 
-별도 설치 없이 `index.html`을 브라우저에서 바로 열면 됩니다.
+No installation needed — just open `index.html` directly in your browser.
 
-## 기술 스택
+## Tech Stack
 
-- HTML / CSS / JavaScript (순수 바닐라)
-- Canvas API (별 파티클)
-- CSS 3D Transform (카드 뒤집기)
+- HTML / CSS / JavaScript (vanilla)
+- Canvas API (star particles)
+- CSS 3D Transform (card flip)
