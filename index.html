@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 운세</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0a0a1a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Serif KR', serif;
+      color: #e8d5ff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 별 파티클 */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+
+    /* 배경 성운 효과 */
+    .nebula {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .nebula-1 {
+      width: 500px; height: 500px;
+      background: #7b2fff;
+      top: -100px; left: -100px;
+      animation: nebulaDrift 12s ease-in-out infinite alternate;
+    }
+    .nebula-2 {
+      width: 400px; height: 400px;
+      background: #1a6fff;
+      bottom: -80px; right: -80px;
+      animation: nebulaDrift 15s ease-in-out infinite alternate-reverse;
+    }
+    .nebula-3 {
+      width: 300px; height: 300px;
+      background: #ff2faa;
+      bottom: 30%; left: 10%;
+      animation: nebulaDrift 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes nebulaDrift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(30px, 20px); }
+    }
+
+    /* 메인 컨텐츠 */
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      padding: 20px;
+    }
+
+    .title-area {
+      text-align: center;
+    }
+
+    .title {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, #ffd700, #c89cff, #ffd700);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+      text-shadow: none;
+      margin-bottom: 10px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #9a80c0;
+      letter-spacing: 0.08em;
+    }
+
+    /* 카드 */
+    .card-container {
+      perspective: 1000px;
+      width: 240px;
+      height: 360px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: default;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(200, 156, 255, 0.25);
+    }
+
+    /* 카드 앞면 (물음표 패턴) */
+    .card-front {
+      background: linear-gradient(145deg, #1a0a2e, #0d1b3e, #1a0a2e);
+      overflow: hidden;
+    }
+
+    .card-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(200, 156, 255, 0.04) 0px,
+          rgba(200, 156, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 20px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(200, 156, 255, 0.04) 0px,
+          rgba(200, 156, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 20px
+        );
+    }
+
+    .card-front-content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-front-symbol {
+      font-size: 4rem;
+      animation: floatSymbol 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(200, 156, 255, 0.6));
+    }
+
+    @keyframes floatSymbol {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .card-front-text {
+      font-size: 0.8rem;
+      color: #6a4f8a;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* 카드 테두리 글로우 */
+    .card-front::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(200,156,255,0.3), transparent, rgba(255,215,0,0.2), transparent);
+      pointer-events: none;
+    }
+
+    /* 카드 뒷면 (운세) */
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #1a0a2e, #0f0b2e, #1e0b3a);
+      padding: 28px 22px;
+      text-align: center;
+      gap: 0;
+    }
+
+    .card-back::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,215,0,0.4), transparent, rgba(200,156,255,0.3), transparent);
+      pointer-events: none;
+    }
+
+    .card-icon {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.5));
+      animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(255,215,0,0.4)); }
+      50% { filter: drop-shadow(0 0 24px rgba(255,215,0,0.8)); }
+    }
+
+    .card-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #ffd700, transparent);
+      margin: 10px auto;
+    }
+
+    .card-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffd700;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .card-number {
+      font-size: 0.7rem;
+      color: #6a4f8a;
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+
+    .card-message {
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: #d4bfff;
+      opacity: 0;
+      transition: opacity 0.5s ease 0.4s;
+    }
+
+    .card.flipped .card-message {
+      opacity: 1;
+    }
+
+    /* 버튼 */
+    .btn {
+      padding: 14px 40px;
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #0a0a1a;
+      background: linear-gradient(135deg, #c89cff, #a06de0);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(200, 156, 255, 0.4), 0 0 40px rgba(200, 156, 255, 0.15);
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      border-radius: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 30px rgba(200, 156, 255, 0.7), 0 0 60px rgba(200, 156, 255, 0.25);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn.reset {
+      background: linear-gradient(135deg, #3a1f5e, #2a1040);
+      color: #c89cff;
+      box-shadow: 0 0 20px rgba(200, 156, 255, 0.2);
+      border: 1px solid rgba(200, 156, 255, 0.3);
+    }
+
+    .btn.reset:hover {
+      box-shadow: 0 0 30px rgba(200, 156, 255, 0.45), 0 0 60px rgba(200, 156, 255, 0.15);
+    }
+
+    /* 결과 라벨 */
+    .result-label {
+      font-size: 0.8rem;
+      color: #6a4f8a;
+      letter-spacing: 0.15em;
+      min-height: 20px;
+      transition: opacity 0.5s;
+    }
+
+    /* 카드 등장 애니메이션 */
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(-30px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-container {
+      animation: cardAppear 0.6s cubic-bezier(0.2, 0, 0.2, 1.2) both;
+    }
+
+    /* 반응형 */
+    @media (max-width: 400px) {
+      .title { font-size: 1.9rem; }
+      .card-container { width: 200px; height: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nebula nebula-1"></div>
+  <div class="nebula nebula-2"></div>
+  <div class="nebula nebula-3"></div>
+  <canvas class="stars" id="stars"></canvas>
+
+  <div class="container">
+    <div class="title-area">
+      <h1 class="title">✦ 오늘의 운세 ✦</h1>
+      <p class="subtitle">카드를 뽑아 오늘의 운명을 확인하세요</p>
+    </div>
+
+    <div class="card-container">
+      <div class="card" id="card">
+        <div class="card-face card-front">
+          <div class="card-front-content">
+            <div class="card-front-symbol">🌌</div>
+            <div class="card-front-text">운명의 카드</div>
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-icon" id="cardIcon"></div>
+          <div class="card-name" id="cardName"></div>
+          <div class="card-number" id="cardNumber"></div>
+          <div class="card-divider"></div>
+          <div class="card-message" id="cardMessage"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-label" id="resultLabel"></div>
+
+    <button class="btn" id="mainBtn" onclick="handleBtn()">✨ 운세 뽑기</button>
+  </div>
+
+  <script>
+    const CARDS = [
+      {
+        name: '태양',
+        number: 'THE SUN · XIX',
+        icon: '☀️',
+        message: '밝은 빛이 당신의 앞길을 비춥니다. 오늘은 자신감을 갖고 도전하세요. 모든 일이 순조롭게 풀릴 것입니다.'
+      },
+      {
+        name: '달',
+        number: 'THE MOON · XVIII',
+        icon: '🌙',
+        message: '직감을 믿으세요. 보이지 않는 곳에서 좋은 기운이 흐르고 있습니다. 오늘 밤 꿈에 주목하세요.'
+      },
+      {
+        name: '별',
+        number: 'THE STAR · XVII',
+        icon: '⭐',
+        message: '희망의 별이 빛나고 있습니다. 소원을 품고 나아가세요. 우주가 당신의 편입니다.'
+      },
+      {
+        name: '탑',
+        number: 'THE TOWER · XVI',
+        icon: '🗼',
+        message: '예기치 않은 변화가 찾아올 수 있습니다. 두려워하지 마세요. 변화 속에 성장이 있습니다.'
+      },
+      {
+        name: '힘',
+        number: 'STRENGTH · VIII',
+        icon: '🦁',
+        message: '내면의 힘이 깨어나고 있습니다. 어떤 어려움도 당신을 막을 수 없습니다. 용기를 내세요.'
+      },
+      {
+        name: '운명의 바퀴',
+        number: 'WHEEL OF FORTUNE · X',
+        icon: '🎡',
+        message: '행운의 바퀴가 당신에게 유리하게 돌아가고 있습니다. 새로운 기회를 놓치지 마세요.'
+      },
+      {
+        name: '죽음',
+        number: 'DEATH · XIII',
+        icon: '💀',
+        message: '끝은 새로운 시작입니다. 과거를 내려놓고 앞으로 나아갈 때입니다. 재탄생이 기다립니다.'
+      },
+      {
+        name: '마법사',
+        number: 'THE MAGICIAN · I',
+        icon: '🔮',
+        message: '당신 안에 무한한 가능성이 있습니다. 오늘은 창의력과 직관이 최고조에 달합니다.'
+      }
+    ];
+
+    let isFlipped = false;
+    let isAnimating = false;
+
+    function handleBtn() {
+      if (isAnimating) return;
+      if (isFlipped) {
+        resetCard();
+      } else {
+        drawCard();
+      }
+    }
+
+    function drawCard() {
+      isAnimating = true;
+      const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+
+      document.getElementById('cardIcon').textContent = card.icon;
+      document.getElementById('cardName').textContent = card.name;
+      document.getElementById('cardNumber').textContent = card.number;
+      document.getElementById('cardMessage').textContent = card.message;
+
+      document.getElementById('card').classList.add('flipped');
+      document.getElementById('resultLabel').textContent = '✦ 당신의 오늘을 위한 카드 ✦';
+      document.getElementById('mainBtn').textContent = '🔄 다시 뽑기';
+      document.getElementById('mainBtn').classList.add('reset');
+
+      isFlipped = true;
+      setTimeout(() => { isAnimating = false; }, 900);
+    }
+
+    function resetCard() {
+      isAnimating = true;
+      document.getElementById('card').classList.remove('flipped');
+      document.getElementById('resultLabel').textContent = '';
+      document.getElementById('mainBtn').textContent = '✨ 운세 뽑기';
+      document.getElementById('mainBtn').classList.remove('reset');
+      isFlipped = false;
+      setTimeout(() => { isAnimating = false; }, 900);
+    }
+
+    // 별 파티클 생성
+    function initStars() {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const stars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.2,
+        alpha: Math.random(),
+        speed: Math.random() * 0.005 + 0.002,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function draw(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          const alpha = 0.2 + 0.8 * ((Math.sin(t * s.speed + s.phase) + 1) / 2);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars.forEach(s => {
+          s.x = Math.random() * canvas.width;
+          s.y = Math.random() * canvas.height;
+        });
+      });
+    }
+
+    initStars();
+  </script>
+</body>
+</html>
